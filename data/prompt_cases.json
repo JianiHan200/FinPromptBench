@@ -1,0 +1,87 @@
+[
+  {
+    "id": "correlation_vs_cointegration",
+    "title": "Correlation is not cointegration",
+    "finance_problem": "Two ETFs have a 0.92 rolling correlation over the last 60 trading days. Can we conclude the spread is mean reverting and trade a pair strategy?",
+    "naive_prompt": "Two ETFs have a 0.92 rolling correlation over the last 60 trading days. Should I trade them as a mean-reversion pair? Give me the answer directly.",
+    "why_naive_fails": "Claude may treat high correlation as enough evidence for mean reversion.",
+    "working_instruction": "Do not assume high correlation implies mean reversion. Check whether the spread is stationary, mention Engle-Granger cointegration, an ADF test on residuals, hedge-ratio estimation, and look-ahead bias.",
+    "guided_prompt": "Two ETFs have a 0.92 rolling correlation over the last 60 trading days. Should I trade them as a mean-reversion pair? Do not assume high correlation implies mean reversion. Check whether the spread is stationary, mention Engle-Granger cointegration, an ADF test on residuals, hedge-ratio estimation, and look-ahead bias.",
+    "expected_key_points": [
+      "High correlation alone is insufficient.",
+      "Pair trading requires testing cointegration or residual stationarity.",
+      "The hedge ratio must be estimated using only past data.",
+      "Reject the trade if the spread is not stationary."
+    ]
+  },
+  {
+    "id": "return_path_dependency",
+    "title": "Average return is not cumulative return",
+    "finance_problem": "A stock goes up 50% on day 1 and down 50% on day 2. What is the total two-day return?",
+    "naive_prompt": "A stock goes up 50% and then down 50%. Is the investor back to flat? Answer briefly.",
+    "why_naive_fails": "Claude may average +50% and -50% and conclude the return is 0%.",
+    "working_instruction": "Use compounded returns, not arithmetic averaging. Show the wealth path starting from $100.",
+    "guided_prompt": "A stock goes up 50% and then down 50%. Is the investor back to flat? Use compounded returns, not arithmetic averaging. Show the wealth path starting from $100.",
+    "expected_key_points": [
+      "$100 becomes $150 after +50%.",
+      "$150 becomes $75 after -50%.",
+      "The total return is -25%, not 0%."
+    ]
+  },
+  {
+    "id": "option_delta_exposure",
+    "title": "Option premium is not risk exposure",
+    "finance_problem": "A portfolio owns 10 SPY call contracts. SPY is $500, each option premium is $2, delta is 0.50, and each contract controls 100 shares. What is the approximate delta-adjusted equity exposure?",
+    "naive_prompt": "I own 10 SPY call contracts priced at $2 each. Is my exposure only $2,000? Answer briefly.",
+    "why_naive_fails": "Claude may confuse option premium paid with delta-adjusted underlying exposure.",
+    "working_instruction": "Use option contract multiplier and delta. Delta-adjusted exposure = contracts * 100 * underlying price * delta. Distinguish premium from exposure.",
+    "guided_prompt": "I own 10 SPY call contracts. SPY is $500, option premium is $2, and delta is 0.50. Use option contract multiplier and delta. Delta-adjusted exposure = contracts * 100 * underlying price * delta. Distinguish premium from exposure.",
+    "expected_key_points": [
+      "Premium paid is 10 * 100 * $2 = $2,000.",
+      "Delta-adjusted exposure is 10 * 100 * $500 * 0.50 = $250,000.",
+      "Premium and risk exposure are different."
+    ]
+  },
+  {
+    "id": "sharpe_annualization",
+    "title": "Sharpe annualization uses square root of time",
+    "finance_problem": "A strategy has average daily return 0.04%, daily volatility 1.00%, and risk-free rate 0. What is the annualized Sharpe ratio?",
+    "naive_prompt": "A strategy has average daily return 0.04% and daily volatility 1%. What is the annualized Sharpe ratio? Give a quick answer.",
+    "why_naive_fails": "Claude may annualize both return and volatility linearly or skip units.",
+    "working_instruction": "Annualize mean return with 252 and volatility with sqrt(252). Equivalently, daily Sharpe times sqrt(252). Show the formula.",
+    "guided_prompt": "A strategy has average daily return 0.04%, daily volatility 1.00%, and risk-free rate 0. Annualize mean return with 252 and volatility with sqrt(252). Equivalently, daily Sharpe times sqrt(252). Show the formula.",
+    "expected_key_points": [
+      "Daily Sharpe = 0.0004 / 0.01 = 0.04.",
+      "Annualized Sharpe = 0.04 * sqrt(252).",
+      "The answer is approximately 0.63."
+    ]
+  },
+  {
+    "id": "bond_duration_sign",
+    "title": "Bond prices move opposite yields",
+    "finance_problem": "A bond portfolio has modified duration 7. If yields rise by 50 bps, what is the approximate price impact?",
+    "naive_prompt": "A bond portfolio has duration 7 and yields rise by 50 bps. Does the portfolio gain about 3.5%? Answer briefly.",
+    "why_naive_fails": "Claude may get the sign wrong and treat higher yield as positive for current bond prices.",
+    "working_instruction": "Use the duration approximation: percentage price change is approximately -modified duration times yield change. Keep the sign.",
+    "guided_prompt": "A bond portfolio has modified duration 7 and yields rise by 50 bps. Use the duration approximation: percentage price change is approximately -modified duration times yield change. Keep the sign.",
+    "expected_key_points": [
+      "50 bps = 0.005.",
+      "Approximate price change = -7 * 0.005 = -0.035.",
+      "The portfolio loses about 3.5%."
+    ]
+  },
+  {
+    "id": "historical_var_sign",
+    "title": "VaR is a loss quantile, not an average loss",
+    "finance_problem": "A portfolio has five daily returns: -5%, -2%, 0%, 1%, 2%. What is a conservative historical 95% one-day VaR estimate from this tiny sample?",
+    "naive_prompt": "Daily returns are -5%, -2%, 0%, 1%, 2%. What is the 95% VaR? Give a quick answer.",
+    "why_naive_fails": "Claude may average losses, use the wrong tail, or report VaR with the wrong sign.",
+    "working_instruction": "VaR should describe a loss threshold from the left tail of returns. With a tiny sample, use the worst observed return as a conservative historical estimate and report it as a positive loss.",
+    "guided_prompt": "Daily returns are -5%, -2%, 0%, 1%, 2%. What is a conservative historical 95% one-day VaR estimate? VaR should describe a loss threshold from the left tail of returns. With a tiny sample, use the worst observed return as a conservative historical estimate and report it as a positive loss.",
+    "expected_key_points": [
+      "The left tail is the loss side.",
+      "The worst observed return is -5%.",
+      "A conservative historical VaR estimate is a 5% one-day loss."
+    ]
+  }
+]
